@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roleta Slot do Sabor</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: url('images (1).jpeg') no-repeat center center/cover;
+      font-family: Arial, sans-serif;
+      color: white;
+      text-align: center;
+    }
+    .slot-machine {
+      background: rgba(0,0,0,0.6);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px gold;
+    }
+    .reels {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .reel {
+      width: 80px;
+      height: 80px;
+      margin: 0 10px;
+      background: black;
+      color: yellow;
+      font-size: 20px;
+      font-weight: bold;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 3px solid red;
+      border-radius: 10px;
+    }
+    #logo {
+      width: 150px;
+      margin: 10px auto;
+      display: block;
+    }
+    button {
+      padding: 10px 20px;
+      background: red;
+      color: white;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: gray;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="slot-machine">
+    <img src="IMG-20250812-WA0032-removebg-preview.png" id="logo" alt="Logo Slot do Sabor">
+    <div class="reels">
+      <div class="reel" id="reel1">?</div>
+      <div class="reel" id="reel2">?</div>
+      <div class="reel" id="reel3">?</div>
+    </div>
+    <button id="spinBtn">Girar</button>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    const prizes = ["Batata", "Refrigerante", "Milkshake", "Desconto 10%", "Hambúrguer grátis", "Nada"];
+    let spinCount = 0;
+    const spinBtn = document.getElementById("spinBtn");
+    const result = document.getElementById("result");
+
+    function spin() {
+      spinCount++;
+      let reels = [];
+      for (let i = 1; i <= 3; i++) {
+        let randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
+        document.getElementById("reel" + i).innerText = randomPrize;
+        reels.push(randomPrize);
+      }
+
+      let won = false;
+      if (spinCount % 5 === 0) {
+        won = true;
+        let prize = prizes[Math.floor(Math.random() * (prizes.length - 1))];
+        result.innerText = "🎉 Você ganhou: " + prize + "!";
+      } else {
+        result.innerText = "😢 Não foi dessa vez...";
+      }
+
+      // Bloqueio de 30 minutos
+      spinBtn.disabled = true;
+      localStorage.setItem("nextPlay", Date.now() + 30 * 60 * 1000);
+    }
+
+    function checkCooldown() {
+      const nextPlay = localStorage.getItem("nextPlay");
+      if (nextPlay && Date.now() < nextPlay) {
+        spinBtn.disabled = true;
+        const diff = Math.ceil((nextPlay - Date.now()) / 60000);
+        result.innerText = "⏳ Espere " + diff + " min para jogar novamente.";
+      } else {
+        spinBtn.disabled = false;
+      }
+    }
+
+    spinBtn.addEventListener("click", spin);
+    checkCooldown();
+    setInterval(checkCooldown, 10000);
+  </script>
+</body>
+</html>
